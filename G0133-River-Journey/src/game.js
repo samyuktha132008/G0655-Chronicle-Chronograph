@@ -7,6 +7,7 @@ import { findPlayerObstacleCollision } from "./collision.js";
 import { LevelManager } from "./levels.js";
 import { HudSystem } from "./hud.js";
 import { Renderer } from "./renderer.js";
+import { getWaterCurrent } from "./water.js";
 
 /**
  * Core Game controller and requestAnimationFrame loop.
@@ -139,7 +140,14 @@ export class Game {
     this.distanceTraveled += level.scrollSpeed * dt;
     this.score += dt * 10;
 
-    this.player.update(dt, this.input, riverBounds);
+    const waterCurrent = getWaterCurrent(
+      this.player,
+      level,
+      this.scrollOffset,
+      riverBounds,
+      this.obstacles.items
+    );
+    this.player.update(dt, this.input, riverBounds, waterCurrent);
     this.obstacles.update(dt, level, riverBounds);
 
     const hitObstacle = findPlayerObstacleCollision(this.player, this.obstacles.items);

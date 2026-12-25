@@ -25,35 +25,46 @@ export class Player {
     this.invulnTimer = 0;
   }
 
-  update(dt, input, bounds) {
+  update(dt, input, bounds, current = { vx: 0, vy: 0 }) {
     const move = input.getMoveVector();
-    const { SPEED_X, SPEED_Y, ACCEL, DRAG, MAX_ROTATION, ROTATION_SMOOTH } = CONFIG.PLAYER;
+    const {
+      SPEED_X,
+      SPEED_Y,
+      ACCEL,
+      DRAG,
+      LATERAL_DRAG,
+      MAX_ROTATION,
+      ROTATION_SMOOTH,
+    } = CONFIG.PLAYER;
 
-    // Smooth acceleration with responsive damping when keys are released
-    if (move.x !== 0) {
-      this.vx += move.x * ACCEL * dt;
-    } else {
-      this.vx *= Math.exp(-DRAG * dt);
-      if (Math.abs(this.vx) < 2) this.vx = 0;
-    }
+    // Player thrust acceleration
+    this.vx += move.x * ACCEL * dt;
+    this.vy += move.y * ACCEL * dt;
 
-    if (move.y !== 0) {
-      this.vy += move.y * ACCEL * dt;
-    } else {
-      this.vy *= Math.exp(-DRAG * dt);
-      if (Math.abs(this.vy) < 2) this.vy = 0;
-    }
+    // Water resistance & momentum:
+    // Blend velocity smoothly toward the river current so the boat drifts
+    // naturally when turning or releasing controls.
+    const dragX = Math.exp(-LATERAL_DRAG * dt);
+    const dragY = Math.exp(-DRAG * dt);
+    this.vx = current.vx + (this.vx - current.vx) * dragX;
+    this.vy = current.vy + (this.vy - current.vy) * dragY;
 
-    // Clamp max speeds
-    this.vx = Math.max(-SPEED_X, Math.min(SPEED_X, this.vx));
-    this.vy = Math.max(-SPEED_Y, Math.min(SPEED_Y, this.vy));
+    // Clamp max boat speed relative to water + current
+    const maxVx = SPEED_X + Math.abs(current.vx) * 0.6;
+    const maxVy = SPEED_Y + Math.abs(current.vy) * 0.6;
+    this.vx = Math.max(-maxVx, Math.min(maxVx, this.vx));
+    this.vy = Math.max(-maxVy, Math.min(maxVy, this.vy));
 
+    if (Math.abs(this.vx) < 1 && move.x === 0) this.vx = 0;
+    if (Math.abs(this.vy) < 1 && move.y === 0) this.vy = 0;
+
+    // Integrate position with momentum
     this.x += this.vx * dt;
     this.y += this.vy * dt;
 
-    // Smooth rotation driven by horizontal velocity (responsive feel)
+    // Smooth rotation driven by steering & drift velocity
     const normalizedVx = this.vx / SPEED_X;
-    const targetTilt = normalizedVx * MAX_ROTATION;
+    const targetTilt = Math.max(-MAX_ROTATION, Math.min(MAX_ROTATION, normalizedVx * MAX_ROTATION));
     this.tilt += (targetTilt - this.tilt) * Math.min(1, dt * ROTATION_SMOOTH);
 
     // Subtle water bobbing

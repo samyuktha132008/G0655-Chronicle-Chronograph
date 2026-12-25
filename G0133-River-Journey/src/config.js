@@ -17,13 +17,21 @@ export const CONFIG = {
     HEIGHT: 58,
     SPEED_X: 320,
     SPEED_Y: 240,
-    ACCEL: 1900,
-    DRAG: 9.5,
+    ACCEL: 1450,
+    DRAG: 4.2,          // Forward/back water resistance (lower = more momentum)
+    LATERAL_DRAG: 2.8,  // Lower lateral resistance enables natural drifting
     MAX_ROTATION: 0.42, // radians (~24 deg)
-    ROTATION_SMOOTH: 12,
+    ROTATION_SMOOTH: 11,
     MAX_HEALTH: 3,
     INVULN_DURATION: 1.2,
     START_Y_RATIO: 0.78,
+  },
+
+  // Water physics constants
+  WATER: {
+    CURRENT_STRENGTH: 0.34, // Fraction of level scrollSpeed pushing boat downstream
+    EDDY_STRENGTH: 48,      // Gentle side-to-side cross-current speed (px/s)
+    WHIRLPOOL_PULL: 210,    // Radial + swirl pull strength near whirlpools
   },
 
   // Visual palette
