@@ -88,7 +88,7 @@ export class Game {
 
   startLevel() {
     this.player.reset();
-    this.obstacles.reset();
+    this.obstacles.reset(this.levels.current);
     this.camera.reset();
     this.distanceTraveled = 0;
     this.hud.updateStats(this.getSnapshot());
@@ -168,7 +168,7 @@ export class Game {
     );
     this.player.update(dt, this.input, riverBounds, waterCurrent);
     this.camera.update(dt, this.player);
-    this.obstacles.update(dt, level, riverBounds);
+    this.obstacles.update(dt, level, riverBounds, this.distanceTraveled);
 
     const hitObstacle = findPlayerObstacleCollision(this.player, this.obstacles.items);
     if (hitObstacle) {

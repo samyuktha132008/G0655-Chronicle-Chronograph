@@ -8,11 +8,24 @@ export const LEVELS = [
   {
     id: 1,
     name: "Calm Shallows",
-    distance: 1800,
-    scrollSpeed: 150,
-    spawnInterval: 1.35,
+    distance: 1500,
+    scrollSpeed: 145,
+    spawnInterval: 1.5,
     bankWidth: CONFIG.RIVER_MARGIN_X,
     obstacleTypes: ["rock", "log", "barrier"],
+    // Handcrafted two-step teaching layout:
+    // Step 1: gentle left-to-right weave around static rocks & a barrier
+    // Step 2: clear lane choice past a fallen log & small island toward the dock
+    scriptedObstacles: [
+      // Step 1: Wide S-curve introduction
+      { triggerDistance: 80, type: "rock", xRatio: 0.28 },
+      { triggerDistance: 280, type: "barrier", side: "right" },
+      { triggerDistance: 490, type: "rock", xRatio: 0.68 },
+      // Step 2: Pick a lane toward the destination dock
+      { triggerDistance: 780, type: "log", xRatio: 0.16 },
+      { triggerDistance: 1020, type: "island", xRatio: 0.56 },
+      { triggerDistance: 1220, type: "barrier", side: "left" },
+    ],
   },
   {
     id: 2,

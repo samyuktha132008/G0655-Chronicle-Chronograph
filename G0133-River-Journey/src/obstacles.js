@@ -8,19 +8,33 @@ export class ObstacleSystem {
   constructor() {
     this.items = [];
     this.spawnTimer = 0;
+    this.scriptedQueue = [];
   }
 
-  reset() {
+  reset(level = null) {
     this.items = [];
     this.spawnTimer = 0.6;
+    this.scriptedQueue = level && level.scriptedObstacles
+      ? [...level.scriptedObstacles].sort((a, b) => a.triggerDistance - b.triggerDistance)
+      : [];
   }
 
-  update(dt, level, riverBounds) {
-    this.spawnTimer -= dt;
-    if (this.spawnTimer <= 0) {
-      this.spawn(level, riverBounds);
-      const jitter = (Math.random() - 0.5) * 0.35;
-      this.spawnTimer = Math.max(0.45, level.spawnInterval + jitter);
+  update(dt, level, riverBounds, distanceTraveled = 0) {
+    if (level.scriptedObstacles) {
+      while (
+        this.scriptedQueue.length > 0 &&
+        distanceTraveled >= this.scriptedQueue[0].triggerDistance
+      ) {
+        const entry = this.scriptedQueue.shift();
+        this.spawnFromSpec(entry, riverBounds);
+      }
+    } else {
+      this.spawnTimer -= dt;
+      if (this.spawnTimer <= 0) {
+        this.spawn(level, riverBounds);
+        const jitter = (Math.random() - 0.5) * 0.35;
+        this.spawnTimer = Math.max(0.45, level.spawnInterval + jitter);
+      }
     }
 
     for (let i = this.items.length - 1; i >= 0; i--) {
@@ -33,6 +47,57 @@ export class ObstacleSystem {
         this.items.splice(i, 1);
       }
     }
+  }
+
+  spawnFromSpec(spec, riverBounds) {
+    const type = spec.type;
+    let width = 46;
+    let height = 42;
+    let speedOffset = 0;
+    let shape = "ellipse";
+    let side = spec.side || null;
+
+    if (type === "log") {
+      width = 104;
+      height = 26;
+      speedOffset = 0;
+      shape = "rect";
+    } else if (type === "whirlpool") {
+      width = 58;
+      height = 58;
+      speedOffset = -10;
+      shape = "circle";
+    } else if (type === "island") {
+      width = 96;
+      height = 84;
+      speedOffset = 0;
+      shape = "ellipse";
+    } else if (type === "barrier") {
+      width = 88;
+      height = 28;
+      speedOffset = 0;
+      shape = "rect";
+      side = side || "left";
+    }
+
+    const playableWidth = Math.max(0, riverBounds.right - riverBounds.left - width);
+    let x = riverBounds.left + (spec.xRatio ?? 0.5) * playableWidth;
+    if (type === "barrier") {
+      x = side === "left" ? riverBounds.left - 8 : riverBounds.right - width + 8;
+    }
+
+    this.items.push({
+      type,
+      shape,
+      side,
+      x,
+      y: -height - 16,
+      width,
+      height,
+      speedOffset,
+      angle: Math.random() * Math.PI * 2,
+      hit: false,
+    });
   }
 
   spawn(level, riverBounds) {
