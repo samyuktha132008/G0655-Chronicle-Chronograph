@@ -1,0 +1,70 @@
+import { CONFIG } from "./config.js";
+
+/**
+ * Obstacle spawning and update system.
+ * Supports multiple obstacle types (rock, log, whirlpool) ready for expansion.
+ */
+export class ObstacleSystem {
+  constructor() {
+    this.items = [];
+    this.spawnTimer = 0;
+  }
+
+  reset() {
+    this.items = [];
+    this.spawnTimer = 0.6;
+  }
+
+  update(dt, level, riverBounds) {
+    this.spawnTimer -= dt;
+    if (this.spawnTimer <= 0) {
+      this.spawn(level, riverBounds);
+      const jitter = (Math.random() - 0.5) * 0.35;
+      this.spawnTimer = Math.max(0.45, level.spawnInterval + jitter);
+    }
+
+    for (let i = this.items.length - 1; i >= 0; i--) {
+      const obs = this.items[i];
+      obs.y += (level.scrollSpeed + obs.speedOffset) * dt;
+      if (obs.type === "whirlpool") {
+        obs.angle += dt * 2.8;
+      }
+      if (obs.y > CONFIG.LOGICAL_HEIGHT + 80) {
+        this.items.splice(i, 1);
+      }
+    }
+  }
+
+  spawn(level, riverBounds) {
+    const pool = level.obstacleTypes;
+    const type = pool[Math.floor(Math.random() * pool.length)];
+
+    let width = 46;
+    let height = 42;
+    let speedOffset = 0;
+
+    if (type === "log") {
+      width = 96;
+      height = 26;
+      speedOffset = 18;
+    } else if (type === "whirlpool") {
+      width = 58;
+      height = 58;
+      speedOffset = -15;
+    }
+
+    const playableWidth = riverBounds.right - riverBounds.left - width;
+    const x = riverBounds.left + Math.max(0, Math.random() * playableWidth);
+
+    this.items.push({
+      type,
+      x,
+      y: -height - 16,
+      width,
+      height,
+      speedOffset,
+      angle: Math.random() * Math.PI * 2,
+      hit: false,
+    });
+  }
+}

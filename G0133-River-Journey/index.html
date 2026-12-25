@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0133: River Journey</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" aria-label="G0133: River Journey game canvas"></canvas>
+
+    <!-- Minimal HUD overlay (updated by src/hud.js) -->
+    <div id="hud-overlay" class="hud-overlay hidden" aria-live="polite">
+      <div class="hud-group">
+        <span class="hud-pill" id="hud-level">LVL 1</span>
+        <span class="hud-pill" id="hud-score">SCORE 0</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-pill" id="hud-progress">0%</span>
+        <span class="hud-pill hud-hearts" id="hud-health" aria-label="Health"></span>
+      </div>
+    </div>
+
+    <!-- State screen overlay (Menu / Pause / Level Clear / Game Over) -->
+    <div id="state-overlay" class="state-overlay">
+      <div class="overlay-card">
+        <h1 id="overlay-title">G0133: River Journey</h1>
+        <p id="overlay-subtitle">Navigate the rapids, dodge rocks and logs, and reach the downstream dock.</p>
+        <p id="overlay-controls" class="controls-hint">
+          Move: <kbd>WASD</kbd> / <kbd>Arrows</kbd> &nbsp;·&nbsp;
+          Pause: <kbd>P</kbd> &nbsp;·&nbsp;
+          Restart: <kbd>R</kbd>
+        </p>
+        <button id="overlay-action" type="button">Start Journey</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
