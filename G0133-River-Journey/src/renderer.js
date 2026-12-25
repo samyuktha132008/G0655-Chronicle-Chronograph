@@ -142,6 +142,40 @@ export class Renderer {
         ctx.arc(0, 0, r, 0, Math.PI * 1.45);
         ctx.stroke();
       }
+    } else if (obs.type === "island") {
+      const cx = obs.x + obs.width / 2;
+      const cy = obs.y + obs.height / 2;
+      // Sandy outer shore
+      ctx.fillStyle = CONFIG.COLORS.bankEdge;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, obs.width / 2, obs.height / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Inner grassy land
+      ctx.fillStyle = CONFIG.COLORS.bankGrass;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 2, obs.width * 0.38, obs.height * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Small foliage canopy clusters
+      ctx.fillStyle = "#1f4f35";
+      ctx.beginPath();
+      ctx.arc(cx - 12, cy - 8, 12, 0, Math.PI * 2);
+      ctx.arc(cx + 14, cy + 4, 10, 0, Math.PI * 2);
+      ctx.arc(cx + 2, cy - 14, 9, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (obs.type === "barrier") {
+      // Riverbank timber/stone barrier protruding into the channel
+      ctx.fillStyle = "#5c4028";
+      ctx.strokeStyle = "#362314";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(obs.x, obs.y, obs.width, obs.height, 5);
+      ctx.fill();
+      ctx.stroke();
+      // Vertical warning slats / posts
+      ctx.fillStyle = "#c99a5b";
+      for (let x = obs.x + 12; x < obs.x + obs.width - 10; x += 22) {
+        ctx.fillRect(x, obs.y + 4, 6, obs.height - 8);
+      }
     }
     ctx.restore();
   }

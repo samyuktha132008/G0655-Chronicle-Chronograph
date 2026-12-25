@@ -12,7 +12,7 @@ export const LEVELS = [
     scrollSpeed: 150,
     spawnInterval: 1.35,
     bankWidth: CONFIG.RIVER_MARGIN_X,
-    obstacleTypes: ["rock", "log"],
+    obstacleTypes: ["rock", "log", "barrier"],
   },
   {
     id: 2,
@@ -21,7 +21,7 @@ export const LEVELS = [
     scrollSpeed: 185,
     spawnInterval: 1.05,
     bankWidth: CONFIG.RIVER_MARGIN_X + 20,
-    obstacleTypes: ["rock", "log", "whirlpool"],
+    obstacleTypes: ["rock", "log", "island", "barrier", "whirlpool"],
   },
   {
     id: 3,
@@ -30,7 +30,7 @@ export const LEVELS = [
     scrollSpeed: 225,
     spawnInterval: 0.85,
     bankWidth: CONFIG.RIVER_MARGIN_X + 35,
-    obstacleTypes: ["rock", "log", "whirlpool"],
+    obstacleTypes: ["rock", "log", "island", "barrier", "whirlpool"],
   },
 ];
 

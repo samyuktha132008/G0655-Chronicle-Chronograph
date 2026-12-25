@@ -42,22 +42,44 @@ export class ObstacleSystem {
     let width = 46;
     let height = 42;
     let speedOffset = 0;
+    let shape = "ellipse";
+    let side = null;
 
     if (type === "log") {
-      width = 96;
+      width = 104;
       height = 26;
       speedOffset = 18;
+      shape = "rect";
     } else if (type === "whirlpool") {
       width = 58;
       height = 58;
       speedOffset = -15;
+      shape = "circle";
+    } else if (type === "island") {
+      width = 96;
+      height = 84;
+      speedOffset = 0;
+      shape = "ellipse";
+    } else if (type === "barrier") {
+      width = 88;
+      height = 28;
+      speedOffset = 0;
+      shape = "rect";
+      side = Math.random() < 0.5 ? "left" : "right";
     }
 
     const playableWidth = riverBounds.right - riverBounds.left - width;
-    const x = riverBounds.left + Math.max(0, Math.random() * playableWidth);
+    let x = riverBounds.left + Math.max(0, Math.random() * playableWidth);
+
+    if (type === "barrier") {
+      // Flush against either the left or right riverbank
+      x = side === "left" ? riverBounds.left - 8 : riverBounds.right - width + 8;
+    }
 
     this.items.push({
       type,
+      shape,
+      side,
       x,
       y: -height - 16,
       width,
