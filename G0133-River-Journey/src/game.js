@@ -8,6 +8,7 @@ import { LevelManager } from "./levels.js";
 import { HudSystem } from "./hud.js";
 import { Renderer } from "./renderer.js";
 import { getWaterCurrent } from "./water.js";
+import { Camera } from "./camera.js";
 
 /**
  * Core Game controller and requestAnimationFrame loop.
@@ -23,18 +24,32 @@ export class Game {
     this.levels = new LevelManager();
     this.hud = new HudSystem();
     this.renderer = new Renderer(canvas);
+    this.camera = new Camera();
 
     this.rafId = null;
     this.lastTime = 0;
     this.scrollOffset = 0;
     this.distanceTraveled = 0;
     this.score = 0;
+    this.elapsedTime = 0;
 
     this.state.onChange((next) => {
       this.hud.syncState(next, this.getSnapshot());
     });
 
     this.hud.bindAction(() => this.handlePrimaryAction());
+    this.hud.bindControls({
+      onPause: () => this.togglePause(),
+      onRestart: () => this.startNewGame(),
+    });
+  }
+
+  togglePause() {
+    if (this.state.is(GameStates.PLAYING)) {
+      this.state.set(GameStates.PAUSED);
+    } else if (this.state.is(GameStates.PAUSED)) {
+      this.state.set(GameStates.PLAYING);
+    }
   }
 
   start() {
@@ -57,6 +72,7 @@ export class Game {
     return {
       level,
       score: this.score,
+      elapsedTime: this.elapsedTime,
       progress: level.distance > 0 ? this.distanceTraveled / level.distance : 0,
       health: this.player.health,
       maxHealth: this.player.maxHealth,
@@ -66,12 +82,14 @@ export class Game {
   startNewGame() {
     this.levels.reset();
     this.score = 0;
+    this.elapsedTime = 0;
     this.startLevel();
   }
 
   startLevel() {
     this.player.reset();
     this.obstacles.reset();
+    this.camera.reset();
     this.distanceTraveled = 0;
     this.hud.updateStats(this.getSnapshot());
     this.state.set(GameStates.PLAYING);
@@ -139,6 +157,7 @@ export class Game {
     this.scrollOffset += level.scrollSpeed * dt;
     this.distanceTraveled += level.scrollSpeed * dt;
     this.score += dt * 10;
+    this.elapsedTime += dt;
 
     const waterCurrent = getWaterCurrent(
       this.player,
@@ -148,12 +167,16 @@ export class Game {
       this.obstacles.items
     );
     this.player.update(dt, this.input, riverBounds, waterCurrent);
+    this.camera.update(dt, this.player);
     this.obstacles.update(dt, level, riverBounds);
 
     const hitObstacle = findPlayerObstacleCollision(this.player, this.obstacles.items);
     if (hitObstacle) {
       hitObstacle.hit = true;
-      this.player.takeDamage(1);
+      const damaged = this.player.takeDamage(1);
+      if (damaged) {
+        this.camera.shake(8, 0.3);
+      }
       if (this.player.health <= 0) {
         this.hud.updateStats(this.getSnapshot());
         this.state.set(GameStates.GAME_OVER);
@@ -178,6 +201,7 @@ export class Game {
       level: this.levels.current,
       scrollOffset: this.scrollOffset,
       distanceTraveled: this.distanceTraveled,
+      camera: this.camera,
     });
   }
 }

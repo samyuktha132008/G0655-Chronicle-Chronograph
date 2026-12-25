@@ -10,15 +10,23 @@
   <div id="game-shell">
     <canvas id="game-canvas" aria-label="G0133: River Journey game canvas"></canvas>
 
-    <!-- Minimal HUD overlay (updated by src/hud.js) -->
+    <!-- HUD overlay (updated by src/hud.js) -->
     <div id="hud-overlay" class="hud-overlay hidden" aria-live="polite">
       <div class="hud-group">
         <span class="hud-pill" id="hud-level">LVL 1</span>
         <span class="hud-pill" id="hud-score">SCORE 0</span>
+        <span class="hud-pill" id="hud-timer">00:00</span>
+      </div>
+      <div class="hud-group hud-progress-group">
+        <div class="hud-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hud-progress-bar-wrap">
+          <div class="hud-progress-fill" id="hud-progress-fill"></div>
+        </div>
+        <span class="hud-pill" id="hud-progress">0%</span>
       </div>
       <div class="hud-group">
-        <span class="hud-pill" id="hud-progress">0%</span>
         <span class="hud-pill hud-hearts" id="hud-health" aria-label="Health"></span>
+        <button id="btn-pause" class="hud-btn" type="button" title="Pause (P)">Pause</button>
+        <button id="btn-restart" class="hud-btn" type="button" title="Restart (R)">Restart</button>
       </div>
     </div>
 

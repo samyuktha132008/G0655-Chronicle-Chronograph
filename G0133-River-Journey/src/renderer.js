@@ -10,13 +10,14 @@ export class Renderer {
     this.ctx = canvas.getContext("2d");
   }
 
-  render({ player, obstacles, level, scrollOffset, distanceTraveled }) {
+  render({ player, obstacles, level, scrollOffset, distanceTraveled, camera }) {
     const ctx = this.ctx;
     const W = CONFIG.LOGICAL_WIDTH;
     const H = CONFIG.LOGICAL_HEIGHT;
     const bankW = level.bankWidth;
 
     ctx.clearRect(0, 0, W, H);
+    if (camera) camera.apply(ctx);
 
     // 1. River water base
     const grad = ctx.createLinearGradient(bankW, 0, W - bankW, 0);
@@ -46,6 +47,8 @@ export class Renderer {
 
     // 6. Player boat
     this.drawPlayer(ctx, player);
+
+    if (camera) camera.restore(ctx);
   }
 
   drawRipples(ctx, startX, riverWidth, height, scrollOffset) {
